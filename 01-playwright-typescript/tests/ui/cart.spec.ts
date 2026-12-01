@@ -3,7 +3,7 @@ import { CartPage } from '../../pages/CartPage';
 import { InventoryPage } from '../../pages/InventoryPage';
 import { LoginPage } from '../../pages/LoginPage';
 
-test.describe('Sauce Demo shopping cart', () => {
+test.describe('test Sauce Demo shopping cart', () => {
   let inventoryPage: InventoryPage;
   let cartPage: CartPage;
 
