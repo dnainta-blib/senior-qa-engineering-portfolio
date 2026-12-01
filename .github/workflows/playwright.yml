@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: portfolio-fix
+        working-directory: 01-playwright-typescript
     steps:
       - uses: actions/checkout@v4
 
