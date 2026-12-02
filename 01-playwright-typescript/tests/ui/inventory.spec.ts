@@ -53,10 +53,9 @@ test.describe('Sauce Demo inventory', () => {
     expect(descriptions.every((description) => description.length > 0)).toBe(true);
   });
 
-  test('INV_007 - products can be sorted by name A to Z', async () => {
-    await inventoryPage.sortProductsByNameAscending();
-
-    const sortedNames = await inventoryPage.getProductNames();
-    expect(sortedNames).toEqual([...expectedProductNames].sort((first, second) => first.localeCompare(second)));
-  });
+test('INV_007 - sort Z to A', async ({ inventoryPage }) => {
+  await inventoryPage.sortBy('za');
+  const expected = [...expectedProductNames].sort((a, b) => b.localeCompare(a));
+  await expect(inventoryPage.productNames).toHaveText(expected);
+});
 });
