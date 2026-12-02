@@ -17,7 +17,7 @@ test.describe('Sauce Demo checkout', () => {
   });
 
   test('CHK_002 - item total adds up multiple products', async ({ inventoryPage, cartPage, checkoutPage, loginPage }) => {
-    await loginPage.login(users.standard.username, users.standard.password);
+   // await loginPage.login(users.standard.username, users.standard.password);
     await inventoryPage.addProductToCart('Sauce Labs Backpack'); // $29.99
     await inventoryPage.addProductToCart('Sauce Labs Bike Light'); // $9.99
     await cartPage.open();

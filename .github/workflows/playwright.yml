@@ -67,7 +67,7 @@ jobs:
         run: npx playwright install --with-deps
 
       - name: Run Playwright tests
-        run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+        run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} --reporter=blob
 
       - name: Upload Playwright blob report
         if: always()
@@ -76,7 +76,7 @@ jobs:
           name: blob-report-${{ github.run_id }}-${{ matrix.shardIndex }}
           path: 01-playwright-typescript/blob-report
           retention-days: 30
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   merge-playwright-report:
     name: Merge Playwright Report
@@ -109,7 +109,7 @@ jobs:
 
       - name: Merge reports
         working-directory: 01-playwright-typescript
-        run: npx playwright merge-reports --report html ./all-blob-reports
+        run: npx playwright merge-reports --reporter=html ./all-blob-reports
 
       - name: Upload merged report
         if: always()
