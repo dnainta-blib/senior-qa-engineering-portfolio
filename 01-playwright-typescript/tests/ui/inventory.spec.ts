@@ -17,7 +17,7 @@ test.describe('Sauce Demo inventory', () => {
   let inventoryPage: InventoryPage;
 
   test.beforeEach(async ({ page }) => {
-    //await page.goto('https://www.saucedemo.com/');
+    await page.goto('https://www.saucedemo.com/');
     await new LoginPage(page).login('standard_user', 'secret_sauce');
     inventoryPage = new InventoryPage(page);
   });
