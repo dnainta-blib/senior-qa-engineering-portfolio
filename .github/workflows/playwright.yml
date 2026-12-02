@@ -7,48 +7,33 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
-concurrency:
-  group: portfolio-tests-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   postman-api-tests:
     name: Postman API Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: 02-api-testing-postman/package-lock.json
-
       - name: Install Newman
         run: npm install --global newman newman-reporter-htmlextra
-
       - name: Run Postman collection
         working-directory: 02-api-testing-postman
         run: |
           mkdir -p reports
           newman run collections/dummyjson-api-tests.postman_collection.json \
-            --reporters cli,htmlextra \
+            -r cli,htmlextra \
             --reporter-htmlextra-export reports/report.html
-
       - name: Upload Newman report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: newman-report-${{ github.run_id }}
+          name: newman-report
           path: 02-api-testing-postman/reports/report.html
           if-no-files-found: ignore
           retention-days: 30
+
 
   playwright-tests:
     name: Playwright Tests (Shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
