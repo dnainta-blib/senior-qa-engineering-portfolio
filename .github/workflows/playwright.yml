@@ -13,11 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
+
       - name: Install Newman
         run: npm install --global newman newman-reporter-htmlextra
+
       - name: Run Postman collection
         working-directory: 02-api-testing-postman
         run: |
@@ -25,6 +28,7 @@ jobs:
           newman run collections/dummyjson-api-tests.postman_collection.json \
             -r cli,htmlextra \
             --reporter-htmlextra-export reports/report.html
+
       - name: Upload Newman report
         if: always()
         uses: actions/upload-artifact@v4
@@ -48,20 +52,62 @@ jobs:
         working-directory: 01-playwright-typescript
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
+
       - name: Install dependencies
         run: npm ci
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
+
       - name: Run Playwright tests
         run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.shardIndex }}
-          path: 01-playwright-typescript/playwright-report/
+          name: blob-report-${{ matrix.shardIndex }}
+          path: 01-playwright-typescript/blob-report
+          retention-days: 30
+          if-no-files-found: ignore
+
+  merge-playwright-report:
+    name: Merge Playwright Report
+    if: always()
+    needs: playwright-tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 01-playwright-typescript
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download Playwright blob reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: blob-report-*
+          path: 01-playwright-typescript/all-blob-reports
+          merge-multiple: true
+
+      - name: Merge reports
+        run: npx playwright merge-reports --report html ./all-blob-reports
+
+      - name: Upload merged report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: 01-playwright-typescript/playwright-report
           retention-days: 30
           if-no-files-found: ignore
